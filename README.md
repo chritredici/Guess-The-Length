@@ -67,7 +67,10 @@ npm install
    - `supabase-setup.sql` - Tabelle base
    - `supabase-add-game-sessions.sql` - Tabella sessioni
    - `supabase-rls-security.sql` - RLS policies
-3. Vai su **Settings → API** e copia:
+   - `supabase-classifica-settimanale.sql` - Classifica della settimana
+   - `supabase-account-e-punteggi.sql` - Cancellazione account e punteggi calcolati dal database
+3. In **Authentication > URL Configuration** aggiungi ai Redirect URLs `/auth/verify` e `/reset-password` del tuo sito
+4. Vai su **Settings → API** e copia:
    - **Project URL**
    - **anon public key**
    - **service_role key** (⚠️ PRIVATA)

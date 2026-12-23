@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 
@@ -14,6 +15,7 @@ const AuthContext = createContext<AuthContextType>({ user: null, loading: true }
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const router = useRouter()
 
   useEffect(() => {
     // Controlla la sessione corrente
@@ -25,13 +27,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Ascolta i cambiamenti di autenticazione
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
       setLoading(false)
+      // Se Supabase non riconosce l'indirizzo di ritorno, il link di recupero apre la home
+      if (event === 'PASSWORD_RECOVERY') router.push('/reset-password')
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [router])
 
   return (
     <AuthContext.Provider value={{ user, loading }}>

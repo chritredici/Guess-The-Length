@@ -22,7 +22,7 @@ export async function getUserProfile(userId: string): Promise<{ username: string
 }
 
 // Ottieni o crea il profilo dell'utente
-export async function getOrCreateUserProfile(userId: string, email: string): Promise<string> {
+export async function getOrCreateUserProfile(userId: string): Promise<string> {
   // Prova prima a ottenere il profilo esistente
   const { data: existingProfile, error: getError } = await supabase
     .from('profiles')
@@ -40,7 +40,8 @@ export async function getOrCreateUserProfile(userId: string, email: string): Pro
   }
 
   // Se non esiste, prova a crearlo
-  const username = email.split('@')[0]
+  // Nome generico: l'username è pubblico, quindi non lo ricaviamo dall'email
+  const username = `giocatore-${userId.slice(0, 8)}`
   const { error: insertError } = await supabase
     .from('profiles')
     .insert({
@@ -56,7 +57,7 @@ export async function getOrCreateUserProfile(userId: string, email: string): Pro
     console.warn('Error creating profile (non-critical):', insertError)
   }
 
-  return username // Fallback all'username dall'email
+  return username
 }
 
 // Aggiorna l'username dell'utente

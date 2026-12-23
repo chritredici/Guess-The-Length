@@ -49,10 +49,12 @@ describe('PWA configuration', () => {
 
     const sw = fs.readFileSync(swPath, 'utf8')
 
-    expect(sw).toContain("const STATIC_CACHE = 'guess-the-length-static-v3'")
+    expect(sw).toContain("const STATIC_CACHE = 'guess-the-length-static-v4'")
     expect(sw).toContain("'/manifest.webmanifest'")
     expect(sw).toContain("event.request.method !== 'GET'")
     expect(sw).toContain("url.hostname.includes('supabase.co')")
+    expect(sw).toContain("url.pathname.startsWith('/api/')")
+    expect(sw).toContain("url.pathname.startsWith('/auth/')")
   })
 
   test('service worker refreshes navigations from the network before using cache', () => {

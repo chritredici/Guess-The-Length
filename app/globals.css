@@ -20,7 +20,7 @@
   --errore-tinta: 72 32 26;
   --errore-ombra: 176 44 36;
   /* Grigio per ciò che conta meno: posizioni basse, bordi dei campi */
-  --sbiadito: 138 132 122;
+  --sbiadito: 148 142 132;
   /* Strisce gialle e nere della segnaletica di cantiere */
   --strisce: repeating-linear-gradient(-45deg, rgb(var(--nastro)) 0 12px, rgb(var(--pece)) 12px 24px);
 }

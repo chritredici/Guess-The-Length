@@ -26,6 +26,9 @@ export function Footer() {
           <Link href="/privacy" className="ml-3 font-semibold text-inchiostro hover:text-nastro">
             Privacy
           </Link>
+          <Link href="/terms" className="ml-3 font-semibold text-inchiostro hover:text-nastro">
+            Termini
+          </Link>
         </p>
       </div>
     </footer>

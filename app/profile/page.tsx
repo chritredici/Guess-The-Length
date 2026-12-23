@@ -9,6 +9,7 @@ import { getUserProfile, updateUsername } from '@/lib/profile'
 import { getUserBestScore, getUserRecentSessions } from '@/lib/scores'
 import { formatLength } from '@/lib/game'
 import { sanitizeString } from '@/lib/sanitize'
+import { esportaDati, eliminaAccount } from '@/lib/account'
 
 export default function ProfilePage() {
   const { user, loading } = useAuth()
@@ -23,6 +24,9 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [conferma, setConferma] = useState<string | null>(null) // null = riquadro di cancellazione chiuso
+  const [datiInCorso, setDatiInCorso] = useState(false)
+  const [datiErrore, setDatiErrore] = useState('')
 
   const loadUserData = useCallback(async () => {
     if (!user) return
@@ -35,7 +39,7 @@ export default function ProfilePage() {
         setUsername(profile.username)
         setNewUsername(profile.username)
       } else {
-        setUsername(user.email?.split('@')[0] || 'Utente')
+        setUsername('Utente')
       }
 
       // Carica email
@@ -92,6 +96,32 @@ export default function ProfilePage() {
     setNewUsername(username)
     setEditingUsername(false)
     setError(null)
+  }
+
+  const handleEsporta = async () => {
+    if (!user) return
+    setDatiErrore('')
+    setDatiInCorso(true)
+    try {
+      await esportaDati(user)
+    } catch {
+      setDatiErrore('Non riesco a preparare il file. Riprova tra poco.')
+    }
+    setDatiInCorso(false)
+  }
+
+  const handleElimina = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setDatiErrore('')
+    setDatiInCorso(true)
+    try {
+      await eliminaAccount()
+      // Ricarica completa: senza sessione l'effetto qui sopra porterebbe a /login
+      window.location.replace('/')
+    } catch {
+      setDatiErrore("Account non eliminato. Esci, accedi di nuovo e riprova.")
+      setDatiInCorso(false)
+    }
   }
 
   if (loading || loadingData) {
@@ -183,6 +213,66 @@ export default function ProfilePage() {
         <Link href="/result" className="btn btn-linea mt-10">
           Vai al resoconto completo
         </Link>
+
+        <section className="mt-12 border-t border-riga pt-8">
+          <h2 className="text-2xl font-extrabold">I tuoi dati</h2>
+          <p className="mt-2 text-grafite">
+            Puoi scaricare tutto quello che conserviamo su di te, oppure eliminare l&apos;account.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button onClick={handleEsporta} disabled={datiInCorso} className="btn btn-linea btn-piccolo">
+              Scarica i miei dati
+            </button>
+            {conferma === null && (
+              <button onClick={() => setConferma('')} disabled={datiInCorso} className="btn btn-linea btn-piccolo">
+                Elimina l&apos;account
+              </button>
+            )}
+          </div>
+
+          {conferma !== null && (
+            <form onSubmit={handleElimina} className="mt-6 space-y-4">
+              <p>
+                Eliminiamo account, nome utente, punteggi e partite. Non si può annullare.
+              </p>
+              <div>
+                <label htmlFor="conferma" className="etichetta">
+                  Scrivi ELIMINA per confermare
+                </label>
+                <input
+                  id="conferma"
+                  type="text"
+                  autoComplete="off"
+                  autoFocus
+                  value={conferma}
+                  onChange={(e) => setConferma(e.target.value)}
+                  className="campo"
+                />
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={datiInCorso || conferma.trim().toUpperCase() !== 'ELIMINA'}
+                  className="btn btn-nastro px-6 py-2.5"
+                >
+                  {datiInCorso ? 'Attendi...' : 'Elimina per sempre'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConferma(null)}
+                  disabled={datiInCorso}
+                  className="btn btn-linea px-6 py-2.5"
+                >
+                  Annulla
+                </button>
+              </div>
+            </form>
+          )}
+
+          {datiErrore && (
+            <p className="avviso-errore mt-4" role="alert">{datiErrore}</p>
+          )}
+        </section>
       </main>
     </>
   )

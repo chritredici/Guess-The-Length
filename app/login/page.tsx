@@ -90,6 +90,7 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -105,12 +106,16 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               className="campo"
               placeholder="••••••••"
             />
+            <Link href="/forgot-password" className="mt-2 inline-block text-sm text-grafite underline">
+              Password dimenticata?
+            </Link>
           </div>
 
           {error && (
@@ -130,6 +135,12 @@ export default function LoginPage() {
             Registrati
           </Link>
         </div>
+        <p className="mt-6 text-xs text-grafite">
+          Se accedi con Google per la prima volta creiamo un account e accetti i{' '}
+          <Link href="/terms" className="font-semibold underline">termini</Link>. Come usiamo i dati è spiegato
+          nell&apos;informativa{' '}
+          <Link href="/privacy" className="font-semibold underline">privacy</Link>.
+        </p>
       </main>
     </>
   )

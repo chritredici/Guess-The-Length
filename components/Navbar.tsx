@@ -19,7 +19,7 @@ export function Navbar() {
           setUsername(profile.username)
         } else {
           // Se non esiste il profilo, prova a crearlo
-          getOrCreateUserProfile(user.id, user.email || '').then((name) => {
+          getOrCreateUserProfile(user.id).then((name) => {
             setUsername(name)
           })
         }
