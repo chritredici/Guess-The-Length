@@ -3,7 +3,7 @@
 ## 🚀 Setup Iniziale
 
 ### Prerequisiti
-- Node.js 18+ installato
+- Node.js 20.9+ installato
 - Account Supabase (gratuito)
 - Git (opzionale, per GitHub)
 
@@ -247,7 +247,7 @@ guess-the-length/
 │   └── ...
 ├── __tests__/             # Test di sicurezza
 │   └── security/
-├── middleware.ts          # Middleware globale (headers, CSRF)
+├── proxy.ts               # Proxy globale (ex middleware) (headers, CSRF)
 ├── supabase-*.sql         # Script SQL per database
 ├── env.example.txt        # Template variabili ambiente
 └── README.md              # Documentazione principale

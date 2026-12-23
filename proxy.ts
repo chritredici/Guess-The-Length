@@ -13,7 +13,7 @@ const securityHeaders = {
   'X-Powered-By': '', // Rimuove X-Powered-By
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const response = NextResponse.next()
 
   // Aggiungi header di sicurezza a tutte le richieste
@@ -89,7 +89,7 @@ export function middleware(request: NextRequest) {
   return response
 }
 
-// Applica il middleware solo alle route specificate
+// Applica il proxy solo alle route specificate
 export const config = {
   matcher: [
     /*

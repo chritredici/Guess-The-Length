@@ -7,7 +7,7 @@ const nextConfig = {
     unoptimized: true, // Disabilita l'ottimizzazione per permettere SVG e immagini dinamiche
   },
   // Headers di sicurezza e cache
-  // Nota: Gli header di sicurezza principali sono gestiti dal middleware.ts
+  // Nota: Gli header di sicurezza principali sono gestiti dal proxy.ts
   // Qui configuriamo solo CSP e cache per risorse statiche
   async headers() {
     return [
@@ -40,12 +40,15 @@ const nextConfig = {
               "worker-src 'self' blob:",
             ].join('; ')
           },
-          // Altri header di sicurezza sono gestiti dal middleware.ts
+          // Altri header di sicurezza sono gestiti dal proxy.ts
           // per evitare duplicazioni e per poter applicare logica condizionale
         ]
       }
     ]
   },
+  // Evita che `next dev` scriva da solo un file AGENTS.md nel progetto
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 }
 
 module.exports = nextConfig

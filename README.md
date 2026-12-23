@@ -4,7 +4,7 @@
 
 **Un gioco web interattivo in cui l'obiettivo è allungare il metro per indovinare lunghezze casuali**
 
-[![Next.js](https://img.shields.io/badge/Next.js-14.0.4-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-2.39.0-green?style=for-the-badge&logo=supabase)](https://supabase.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.3.0-38bdf8?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
@@ -44,7 +44,7 @@ guess-the-length/
 
 ## 📋 Prerequisiti
 
-- **Node.js** 18.0+ ([scarica](https://nodejs.org/))
+- **Node.js** 20.9+ ([scarica](https://nodejs.org/))
 - **npm** 9.0+ (incluso con Node.js)
 - **Account Supabase** ([gratuito](https://supabase.com))
 
@@ -144,7 +144,7 @@ Nota PWA: su rete locale HTTP puoi testare navigazione, login, gioco e layout mo
 
 ## 🛠️ Tecnologie
 
-- **Frontend**: Next.js 14, React 18, TypeScript 5, Tailwind CSS 3.3
+- **Frontend**: Next.js 16, React 19, TypeScript 5, Tailwind CSS 3.3
 - **Backend**: Supabase (Auth + PostgreSQL con RLS)
 - **PWA**: manifest installabile, service worker online-first, supporto home screen mobile
 - **Sicurezza**: DOMPurify, CSRF Protection, Rate Limiting, Security Headers
