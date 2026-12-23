@@ -23,13 +23,13 @@ La parte legale è un orientamento, non una consulenza: questo file non certific
 
 | Voce | Esito | File o prova |
 |---|---|---|
-| Titolare e contatto | 👤 | Servono nome e un contatto privato da scrivere nell'informativa |
+| Titolare e contatto | ✅ | `app/privacy/page.tsx`, «Chi tratta i dati» |
 | Base giuridica per finalità | ✅ | `app/privacy/page.tsx`, «A cosa servono» |
 | Principi, privacy by design | 👤 | Dati ridotti al minimo nel codice. Allineare il database con gli script `supabase-*.sql`, nell'ordine del README |
-| Informativa completa | 👤 | Aggiunti basi, conservazione, trasferimenti, diritti e reclamo al Garante. Mancano titolare e contatto |
+| Informativa completa | ✅ | `app/privacy/page.tsx`: titolare, finalità, basi, conservazione, trasferimenti, diritti e reclamo al Garante. Consigliata la rilettura di un professionista |
 | Link vicino ai form | ✅ | `app/register/page.tsx`, `app/login/page.tsx` e footer |
-| Minori | 👤 | Decidere l'età minima e scriverla nei termini |
-| Procedura per le richieste | 👤 | Scaricare e cancellare si fa dal profilo. Per le altre richieste serve un contatto privato |
+| Minori | ✅ | Account dai 14 anni, dichiarato in registrazione, termini e informativa. L'età non viene verificata |
+| Procedura per le richieste | 👤 | Scaricare e cancellare si fa dal profilo, il resto per email. Controllare la casella e rispondere entro un mese |
 | Accesso, copia, portabilità | ✅ | «Scarica i miei dati» in `app/profile/page.tsx`, `lib/account.ts` |
 | Cancellazione | ✅ | `app/api/account/route.ts`, `__tests__/security/account.test.ts`. Provata con un Supabase simulato |
 | DPA con i fornitori | 👤 | Supabase: è compreso nei termini. Vercel: il testo cita i piani Pro ed Enterprise, verificare il proprio |
@@ -47,7 +47,7 @@ La parte legale è un orientamento, non una consulenza: questo file non certific
 |---|---|---|
 | Licenze di immagini, font e librerie | 👤 | Font da Google Fonts. Confermare l'origine di icone e grafica |
 | Persone riconoscibili | ✅ | Nessuna foto di persone |
-| Termini di servizio | 👤 | Creati in `app/terms/page.tsx`. Da rileggere; mancano gestore, età minima e legge applicabile |
+| Termini di servizio | 👤 | Creati in `app/terms/page.tsx`. Da rileggere; manca la legge applicabile |
 
 ## Sicurezza
 

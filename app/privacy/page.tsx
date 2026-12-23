@@ -8,9 +8,15 @@ export const metadata: Metadata = {
   description: 'Quali dati raccoglie Guess the Length e come li usa.',
 }
 
-const SEGNALAZIONI = 'https://github.com/chritredici/Guess-The-Length/issues'
+const EMAIL = 'christianpetrone03@gmail.com'
 
 const sezioni = [
+  {
+    titolo: 'Chi tratta i dati',
+    testo: [
+      `Il titolare del trattamento è Guido Christian Petrone. Per qualsiasi domanda o richiesta sui tuoi dati puoi scrivere a ${EMAIL}.`,
+    ],
+  },
   {
     titolo: 'Da ospite',
     testo: [
@@ -63,7 +69,8 @@ const sezioni = [
     titolo: 'I tuoi diritti',
     testo: [
       'Dal profilo puoi cambiare il nome utente, scaricare tutti i tuoi dati ed eliminare l’account con i punteggi e le partite, da solo e in qualsiasi momento.',
-      'Hai anche diritto a chiedere la correzione dei dati, a limitarne l’uso e a opporti ai trattamenti basati sul nostro interesse. Per queste richieste puoi scriverci su GitHub: le segnalazioni sono pubbliche, quindi non inserire la tua email o altri dati personali.',
+      'Hai anche diritto a chiedere la correzione dei dati, a limitarne l’uso e a opporti ai trattamenti basati sul nostro interesse. Per queste richieste scrivi all’indirizzo indicato in “Chi tratta i dati”: rispondiamo entro un mese.',
+      'Puoi creare un account se hai almeno 14 anni. Se scopriamo un account di una persona più giovane, lo eliminiamo.',
       'Se pensi che i tuoi dati non siano trattati correttamente puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).',
     ],
   },
@@ -93,8 +100,8 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <a href={SEGNALAZIONI} target="_blank" rel="noopener noreferrer" className="btn btn-linea btn-piccolo">
-            Scrivici su GitHub
+          <a href={`mailto:${EMAIL}`} className="btn btn-linea btn-piccolo">
+            Scrivici un’email
           </a>
           <Link href="/" className="btn btn-linea btn-piccolo">
             Home

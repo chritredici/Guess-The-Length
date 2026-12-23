@@ -12,12 +12,12 @@ const sezioni = [
   {
     titolo: 'Il servizio',
     testo:
-      'Guess the Length è un gioco gratuito. Puoi giocare da ospite o creare un account per salvare i punteggi e comparire in classifica. Non ci sono acquisti, abbonamenti o premi.',
+      'Guess the Length è un gioco gratuito gestito da Guido Christian Petrone. I contatti sono nella pagina privacy. Puoi giocare da ospite o creare un account per salvare i punteggi e comparire in classifica. Non ci sono acquisti, abbonamenti o premi.',
   },
   {
     titolo: 'Il tuo account',
     testo:
-      'Usa un indirizzo email tuo e tieni la password al sicuro. Il nome utente è pubblico: non usare nomi offensivi, dati personali o il nome di un’altra persona.',
+      'Per creare un account devi avere almeno 14 anni; da ospite può giocare chiunque. Usa un indirizzo email tuo e tieni la password al sicuro. Il nome utente è pubblico: non usare nomi offensivi, dati personali o il nome di un’altra persona.',
   },
   {
     titolo: 'Gioco corretto',

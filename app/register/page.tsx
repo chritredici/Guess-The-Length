@@ -226,7 +226,7 @@ export default function RegisterPage() {
             {loading ? 'Registrazione in corso...' : 'Registrati'}
           </button>
           <p className="text-xs text-grafite">
-            Registrandoti, anche con Google, accetti i{' '}
+            Registrandoti, anche con Google, confermi di avere almeno 14 anni e accetti i{' '}
             <Link href="/terms" className="font-semibold underline">termini</Link>. Come usiamo i dati è spiegato
             nell&apos;informativa{' '}
             <Link href="/privacy" className="font-semibold underline">privacy</Link>.
