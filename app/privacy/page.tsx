@@ -3,30 +3,39 @@ import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/privacy' },
   title: 'Privacy | Guess the Length',
   description: 'Quali dati raccoglie Guess the Length e come li usa.',
 }
 
-const SEGNALAZIONI = 'https://github.com/chritredici/Guess-The-Length/issues'
+const EMAIL = 'christianpetrone03@gmail.com'
 
 const sezioni = [
   {
+    titolo: 'Chi tratta i dati',
+    testo: [
+      `Il titolare del trattamento è Guido Christian Petrone. Per qualsiasi domanda o richiesta sui tuoi dati puoi scrivere a ${EMAIL}.`,
+    ],
+  },
+  {
     titolo: 'Da ospite',
     testo: [
-      'Se giochi senza account non raccogliamo nessun dato personale: la partita resta nel tuo browser e il punteggio non viene salvato. Contiamo solo le visite in forma anonima, come spiegato in “Statistiche delle visite”.',
+      "Se giochi senza account la partita resta nel tuo browser e il punteggio non viene salvato. Contiamo le visite in forma aggregata, come spiegato in “Statistiche delle visite”. Come per ogni sito, il servizio che lo ospita riceve l'indirizzo IP e i dati tecnici della richiesta per poterti rispondere e per la sicurezza.",
     ],
   },
   {
     titolo: 'Con un account',
     testo: [
-      'Salviamo solo quello che serve al gioco: la tua email, il nome utente, il miglior punteggio e il risultato delle partite (lunghezze da indovinare e scarti).',
-      'Se accedi con Google, Google ci comunica la tua email e il nome del profilo. Non riceviamo la tua password e non leggiamo altri dati del tuo account Google.',
+      'Salviamo quello che serve al gioco: la tua email, il nome utente, il miglior punteggio e il risultato delle partite (lunghezze da indovinare, scarti e data). Se scegli una password, Supabase ne conserva solo una versione cifrata che non possiamo leggere. Supabase registra anche data degli accessi e indirizzo IP, per la sicurezza.',
+      "Se accedi con Google, Google ci comunica la tua email, il nome e l'immagine del profilo. Non riceviamo la tua password e non leggiamo altri dati del tuo account Google. Il nome utente iniziale viene assegnato in automatico e può contenere la prima parte della tua email: puoi cambiarlo dal profilo.",
     ],
   },
   {
     titolo: 'A cosa servono',
     testo: [
-      "L'email serve per accedere e per confermare la registrazione. Il nome utente e il miglior punteggio compaiono nella classifica pubblica. Le partite servono a mostrarti il resoconto.",
+      "L'email serve per accedere, per confermare la registrazione e per recuperare la password. Il nome utente e il miglior punteggio compaiono nella classifica pubblica. Le partite servono a mostrarti il resoconto e a calcolare la classifica della settimana.",
+      'Trattiamo i dati dell’account per darti il servizio che chiedi quando ti registri. I dati tecnici e le statistiche delle visite servono al nostro interesse a tenere il sito sicuro e a capire quanto viene usato.',
+      'Email e nome utente sono necessari per avere un account; se non vuoi darli puoi giocare da ospite. Non prendiamo decisioni automatizzate su di te.',
       'Non vendiamo i dati, non li usiamo per pubblicità e non li condividiamo con nessuno oltre ai servizi qui sotto.',
     ],
   },
@@ -34,25 +43,35 @@ const sezioni = [
     titolo: 'Dove sono conservati',
     testo: [
       "Account e punteggi sono conservati su Supabase, il servizio che gestisce gli accessi e il database. Il sito è ospitato su Vercel. L'accesso con Google passa da Google.",
+      'Questi fornitori possono trattare i dati anche fuori dall’Unione europea, per esempio negli Stati Uniti. I contratti di Supabase e Vercel prevedono per questo le clausole contrattuali standard approvate dalla Commissione europea.',
+    ],
+  },
+  {
+    titolo: 'Per quanto tempo',
+    testo: [
+      'Conserviamo i dati dell’account finché l’account esiste. Quando lo elimini, email, nome utente, punteggi e partite vengono cancellati subito dal database. Eventuali copie di sicurezza e registri tecnici dei fornitori seguono i loro tempi di conservazione.',
     ],
   },
   {
     titolo: 'Statistiche delle visite',
     testo: [
       "Usiamo Vercel Web Analytics per sapere quante persone visitano il sito e quali pagine aprono. Per ogni visita registra data e ora, pagina, sito di provenienza, zona geografica approssimativa, tipo di dispositivo, sistema operativo e browser.",
-      "Secondo Vercel questi dati sono anonimi e non sono collegati a una persona o a un indirizzo IP. Chi visita è riconosciuto da un codice ricavato dalla richiesta, e la sessione di visita viene scartata dopo 24 ore. Il servizio non usa cookie di terze parti e non segue le persone su altri siti.",
+      "Secondo Vercel questi dati sono anonimi e non sono collegati a una persona o a un indirizzo IP. Chi visita è riconosciuto da un codice ricavato dalla richiesta, che viene scartato dopo 24 ore. Il servizio non usa cookie di terze parti e non segue le persone su altri siti.",
     ],
   },
   {
     titolo: 'Cookie e memoria del browser',
     testo: [
-      "Non usiamo cookie di profilazione. Il browser conserva solo la sessione di accesso, per non chiederti la password a ogni visita, e la calibrazione del metro.",
+      "Non usiamo cookie di profilazione. Il browser conserva solo la sessione di accesso, per non chiederti la password a ogni visita, la calibrazione del metro e una copia delle pagine visitate, per aprirle più in fretta. Sono dati tecnici necessari al sito, quindi non ti chiediamo un consenso.",
     ],
   },
   {
     titolo: 'I tuoi diritti',
     testo: [
-      'Puoi cambiare il nome utente dal profilo. Per vedere, correggere o cancellare il tuo account e i tuoi punteggi, scrivici con una segnalazione su GitHub: rispondiamo e cancelliamo i dati il prima possibile.',
+      'Dal profilo puoi cambiare il nome utente, scaricare tutti i tuoi dati ed eliminare l’account con i punteggi e le partite, da solo e in qualsiasi momento.',
+      'Hai anche diritto a chiedere la correzione dei dati, a limitarne l’uso e a opporti ai trattamenti basati sul nostro interesse. Per queste richieste scrivi all’indirizzo indicato in “Chi tratta i dati”: rispondiamo entro un mese.',
+      'Puoi creare un account se hai almeno 14 anni. Se scopriamo un account di una persona più giovane, lo eliminiamo.',
+      'Se pensi che i tuoi dati non siano trattati correttamente puoi fare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).',
     ],
   },
 ]
@@ -81,15 +100,15 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <a href={SEGNALAZIONI} target="_blank" rel="noopener noreferrer" className="btn btn-linea btn-piccolo">
-            Scrivici su GitHub
+          <a href={`mailto:${EMAIL}`} className="btn btn-linea btn-piccolo">
+            Scrivici un’email
           </a>
           <Link href="/" className="btn btn-linea btn-piccolo">
             Home
           </Link>
         </div>
 
-        <p className="mt-8 text-sm text-sbiadito">Ultimo aggiornamento: 30 novembre 2026</p>
+        <p className="mt-8 text-sm text-sbiadito">Ultimo aggiornamento: 23 dicembre 2026</p>
       </main>
     </>
   )

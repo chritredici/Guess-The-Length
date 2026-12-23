@@ -6,7 +6,7 @@ Questa directory contiene una suite completa di test automatici per verificare l
 
 - `xss.test.ts` - Test per vulnerabilità XSS (Cross-Site Scripting)
 - `sql-injection.test.ts` - Test per vulnerabilità SQL Injection
-- `api-auth.test.ts` - Test per autenticazione API e CSRF protection
+- `account.test.ts` - Test per la cancellazione dell'account (token, CSRF)
 - `rate-limit.test.ts` - Test per rate limiting
 - `payloads.ts` - Payload di attacco per i test
 - `security.suite.test.ts` - Test suite completa e report
@@ -24,7 +24,7 @@ npm run test:security
 ```bash
 npm test xss.test.ts
 npm test sql-injection.test.ts
-npm test api-auth.test.ts
+npm test account.test.ts
 npm test rate-limit.test.ts
 ```
 

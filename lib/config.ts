@@ -44,19 +44,6 @@ export const apiRateLimitConfig = {
 export const apiMaxBodySize = getEnvNumber('API_MAX_BODY_SIZE', 1024 * 1024) // 1MB default
 
 /**
- * Configurazione specifica per endpoint /api/check-email
- */
-export const checkEmailRateLimitConfig = {
-  maxRequests: getEnvNumber('API_CHECK_EMAIL_RATE_LIMIT_MAX_REQUESTS', 10),
-  windowMs: getEnvNumber('API_CHECK_EMAIL_RATE_LIMIT_WINDOW_MS', 60000), // 1 minuto default
-}
-
-/**
- * Max Body Size per endpoint /api/check-email
- */
-export const checkEmailMaxBodySize = getEnvNumber('API_CHECK_EMAIL_MAX_BODY_SIZE', 1024) // 1KB default
-
-/**
  * Configurazione Supabase (già gestita, ma centralizzata per riferimento)
  */
 export const supabaseConfig = {

@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [inviata, setInviata] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const [lastAttempt, setLastAttempt] = useState(0)
   const router = useRouter()
@@ -83,340 +84,68 @@ export default function RegisterPage() {
       // Continua con la registrazione, il server controllerà comunque
     }
 
-    // IMPORTANTE: Verifica se l'email esiste già PRIMA di chiamare signUp
-    // Usa l'endpoint API server-side per verificare se l'email esiste
-    // Questo controllo è OBBLIGATORIO - se fallisce, blocca la registrazione
-    let emailCheckSuccessful = false
-    let emailExists = false
-    
-    try {
-      const checkEmailResponse = await fetch('/api/check-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: trimmedEmail }),
-      })
-
-      if (checkEmailResponse.ok) {
-        const data = await checkEmailResponse.json()
-        emailExists = data.exists === true
-        emailCheckSuccessful = true
-        
-        if (emailExists) {
-          // L'email esiste già - messaggio chiaro con suggerimento di accedere
-          setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-          setLoading(false)
-          setAttempts(prev => prev + 1)
-          return
-        }
-      } else {
-        // Se l'endpoint fallisce, blocca la registrazione per sicurezza
-        const errorText = await checkEmailResponse.text().catch(() => 'Unknown error')
-        let errorMessage = 'Impossibile verificare se l\'email è già in uso.'
-        
-        // Messaggi di errore più specifici in base allo status
-        if (checkEmailResponse.status === 403) {
-          errorMessage = 'Errore di sicurezza durante la verifica email. Ricarica la pagina e riprova.'
-        } else if (checkEmailResponse.status === 429) {
-          errorMessage = 'Troppe richieste. Attendi un momento e riprova.'
-        } else if (checkEmailResponse.status >= 500) {
-          errorMessage = 'Errore del server durante la verifica email. Riprova più tardi.'
-        }
-        
-        console.error('Email check endpoint failed with status:', checkEmailResponse.status, 'error:', errorText)
-        setError(errorMessage)
-        setLoading(false)
-        setAttempts(prev => prev + 1)
-        return
-      }
-    } catch (error) {
-      // Se l'endpoint non è disponibile o c'è un errore di rete, blocca la registrazione
-      console.error('Email check endpoint error:', error)
-      setError('Impossibile verificare se l\'email è già in uso. Controlla la connessione e riprova.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
-    }
-    
-    // Se il controllo email non è andato a buon fine, blocca la registrazione
-    if (!emailCheckSuccessful) {
-      setError('Impossibile verificare se l\'email è già in uso. Riprova più tardi.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
-    }
-
-    // Registra l'utente con metadata che include l'username
-    // Il trigger database creerà automaticamente il profilo
-    const { data: authData, error: signUpError } = await supabase.auth.signUp({
+    // Il trigger del database crea il profilo con l'username scelto
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email: trimmedEmail,
       password,
       options: {
-        data: {
-          username: trimmedUsername,
-        },
-        emailRedirectTo: typeof window !== 'undefined' ? `${window.location.origin}/auth/verify` : undefined,
+        data: { username: trimmedUsername },
+        emailRedirectTo: `${window.location.origin}/auth/verify`,
       },
     })
 
     setLastAttempt(Date.now())
+    setLoading(false)
 
-    // IMPORTANTE: Prima di tutto, verifica se c'è un errore
-    // Se c'è un errore, gestiscilo PRIMA di procedere con la registrazione
     if (signUpError) {
-      // Incrementa tentativi falliti
       setAttempts(prev => prev + 1)
-      
-      // Log completo dell'errore per debug
-      console.error('Registration error full:', {
-        message: signUpError.message,
-        code: signUpError.code,
-        status: signUpError.status,
-        error: signUpError,
-        fullError: JSON.stringify(signUpError, null, 2)
-      })
-      
-      // Gestisci errori specifici di Supabase Auth
-      const errorMessage = signUpError.message?.toLowerCase() || ''
-      const errorCode = signUpError.status || signUpError.code
-      const errorName = signUpError.name?.toLowerCase() || ''
-      
-      // Controlla prima gli errori specifici di username (il trigger SQL potrebbe essere eseguito prima)
-      if (
-        errorMessage.includes('username already exists') || 
-        (errorMessage.includes('username') && errorMessage.includes('already exists')) ||
-        errorMessage.includes('username already exists:')
-      ) {
-        // Errore del trigger SQL per username duplicato
+      console.error('Registration error:', signUpError.code)
+      if (signUpError.message.toLowerCase().includes('username already exists')) {
         setError('Questo nome utente è già in uso. Per favore scegline un altro.')
-        setLoading(false)
-        return
-      }
-      // Poi controlla errori specifici di email già in uso - AGGIUNTO PIÙ CONTROLLI
-      else if (
-        errorMessage.includes('email already registered') ||
-        errorMessage.includes('email address is already registered') ||
-        errorMessage.includes('user already registered') ||
-        errorMessage.includes('email already exists') ||
-        errorMessage.includes('user already exists') ||
-        errorMessage.includes('already registered') ||
-        errorMessage.includes('email address already registered') ||
-        errorMessage.includes('a user with this email address has already been registered') ||
-        errorMessage.includes('signup is disabled') ||
-        errorMessage.includes('email already confirmed') ||
-        errorMessage.includes('user with this email') ||
-        errorMessage.includes('duplicate key value') ||
-        errorCode === 422 ||
-        errorCode === 400 ||
-        errorCode === 'email_already_registered' ||
-        errorCode === '23505' || // PostgreSQL unique violation
-        errorCode === 'PGRST301' || // PostgREST conflict
-        errorName === 'authapierror' && (errorCode === 422 || errorCode === 400 || errorMessage.includes('already')) ||
-        (errorCode === 422 && errorMessage.includes('email')) || // Status 422 con messaggio che contiene email
-        (errorCode === 400 && (errorMessage.includes('email') || errorMessage.includes('user'))) // Status 400 con email/user
-      ) {
-        // Errore specifico per email già registrata - messaggio chiaro con suggerimento di accedere
-        setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-        setLoading(false)
-        return
-      } 
-      // Poi altri errori di validazione
-      else if (errorMessage.includes('username length') || errorMessage.includes('username contains invalid')) {
-        // Errore del trigger SQL per validazione username
-        setError('Nome utente non valido: ' + signUpError.message)
-      } else if (errorMessage.includes('invalid email') || errorMessage.includes('email format') || errorMessage.includes('invalid email format')) {
-        setError('Email non valida. Verifica il formato dell\'indirizzo email.')
-      } else if (errorMessage.includes('password') || errorMessage.includes('password')) {
-        // Gestisci errori password da Supabase
-        if (errorMessage.includes('password should be at least')) {
-          setError('La password deve essere lunga almeno 8 caratteri')
-        } else {
-          setError('Password non valida. ' + (signUpError.message || 'Verifica i requisiti della password.'))
-        }
+      } else if (signUpError.code === 'weak_password') {
+        setError('Password troppo debole. Scegline una più lunga o meno comune.')
+      } else if (signUpError.status === 429) {
+        setError('Troppe richieste. Attendi un momento e riprova.')
       } else {
-        // Per altri errori, verifica se contiene indicazioni di duplicati
-        const lowerError = JSON.stringify(signUpError).toLowerCase()
-        if (
-          lowerError.includes('already') || 
-          lowerError.includes('exists') || 
-          lowerError.includes('duplicate') ||
-          errorCode === 422 ||
-          errorCode === 409 || // Conflict
-          errorCode === '23505' || // PostgreSQL unique violation
-          (errorMessage.includes('already') || errorMessage.includes('exists') || errorMessage.includes('duplicate'))
-        ) {
-          setError('Questa email o username è già in uso. Accedi se hai già un account, oppure usa credenziali diverse.')
-        } else {
-          // Mostra messaggio con dettagli utili per debug
-          // Se il messaggio contiene "already" o "exists", suggerisci di accedere
-          const errorMsg = signUpError.message || ''
-          if (errorMsg.toLowerCase().includes('already') || errorMsg.toLowerCase().includes('exists') || errorMsg.toLowerCase().includes('registered')) {
-            setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-          } else {
-            setError('Errore durante la registrazione: ' + (errorMsg || 'Riprova più tardi.'))
-          }
-        }
+        // Non diciamo se l'email è già registrata
+        setError('Registrazione non riuscita. Se hai già un account accedi, altrimenti riprova più tardi.')
       }
-      setLoading(false)
       return
     }
 
-    // IMPORTANTE: Verifica che l'utente sia stato creato
-    // Se Supabase non restituisce errore ma anche non restituisce user,
-    // potrebbe significare che l'email esiste già (non verificata)
-    if (!authData?.user) {
-      // Non c'è un user - l'email esiste già e Supabase non ha creato un nuovo utente
-      setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
+    // Con la conferma via email non c'è ancora una sessione. Supabase risponde allo stesso modo
+    // anche se l'email è già registrata, quindi il messaggio vale per entrambi i casi.
+    if (data.session) {
+      router.push('/')
+    } else {
+      setInviata(true)
     }
+  }
 
-    // IMPORTANTE: Verifica che l'utente sia realmente nuovo e creato
-    // Controlla la data di creazione - se è più vecchia di 1 secondo, è sospetto
-    const currentTime = new Date()
-    const userCreatedAt = authData.user.created_at ? new Date(authData.user.created_at) : null
-    
-    if (!userCreatedAt) {
-      // Non c'è data di creazione - sospetto, blocca la registrazione
-      setError('Errore durante la registrazione. Riprova.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
-    }
-    
-    const secondsSinceCreation = (currentTime.getTime() - userCreatedAt.getTime()) / 1000
-    
-    // Se l'utente è stato creato più di 1 secondo fa, probabilmente esisteva già
-    // Un nuovo utente dovrebbe essere creato praticamente istantaneamente (meno di 1 secondo fa)
-    if (secondsSinceCreation > 1) {
-      // L'utente esisteva già - blocca la registrazione
-      setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
-    }
-    
-    // IMPORTANTE: Verifica aggiuntiva - verifica se l'utente è stato effettivamente creato
-    // Se Supabase ha creato un nuovo utente, non dovremmo essere in grado di fare login immediatamente
-    // Se invece possiamo fare login, significa che l'utente esisteva già
-    // Aspetta un attimo per dare tempo a Supabase di processare la registrazione
-    await new Promise(resolve => setTimeout(resolve, 300))
-    
-    // Prova a fare login con la password fornita
-    // Se il login funziona, significa che l'utente esisteva già (perché un nuovo utente non verificato non può fare login)
-    const { data: loginTestData, error: loginTestError } = await supabase.auth.signInWithPassword({
-      email: trimmedEmail,
-      password: password,
-    })
-    
-    // Se il login ha successo, significa che l'utente esisteva già
-    if (loginTestData?.user && !loginTestError) {
-      const loginUserId = loginTestData.user.id
-      const newUserId = authData.user.id
-      
-      // Se l'ID è diverso, significa che sono utenti diversi - l'email esiste già
-      if (loginUserId !== newUserId) {
-        setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-        setLoading(false)
-        setAttempts(prev => prev + 1)
-        await supabase.auth.signOut()
-        return
-      }
-      
-      // Se l'ID è lo stesso, verifica la data di creazione
-      const loginUserCreatedAt = loginTestData.user.created_at ? new Date(loginTestData.user.created_at) : null
-      if (loginUserCreatedAt) {
-        const loginSecondsSinceCreation = (currentTime.getTime() - loginUserCreatedAt.getTime()) / 1000
-        // Se possiamo fare login e l'utente è stato creato più di 2 secondi fa, esisteva già
-        if (loginSecondsSinceCreation > 2) {
-          setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-          setLoading(false)
-          setAttempts(prev => prev + 1)
-          await supabase.auth.signOut()
-          return
-        }
-      }
-      
-      // Se il login funziona ma l'utente è nuovo, facciamo logout e procediamo
-      // (questo caso è raro, ma può succedere se l'utente è stato verificato immediatamente)
-      await supabase.auth.signOut()
-    }
-    
-    // Verifica aggiuntiva: controlla se l'utente è verificato
-    // Se un utente è verificato immediatamente dopo la registrazione, probabilmente esisteva già
-    if (authData.user.email_confirmed_at && secondsSinceCreation > 0.5) {
-      // L'utente è verificato e non è appena stato creato - probabilmente esisteva già
-      setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      return
-    }
-
-    // IMPORTANTE: Verifica se c'è una session nella risposta di signUp
-    // Se Supabase restituisce una session, significa che l'utente è già autenticato
-    if (authData?.session) {
-      // C'è una session nella risposta - l'utente esisteva già e la password è corretta
-      setError('Questa email è già registrata. Accedi se hai già un account, oppure usa un\'altra email.')
-      setLoading(false)
-      setAttempts(prev => prev + 1)
-      // Fai logout per non autenticare l'utente esistente
-      await supabase.auth.signOut()
-      return
-    }
-
-    // Reset tentativi su successo
-    setAttempts(0)
-
-    // Il profilo viene creato automaticamente dal trigger database
-    // Aspettiamo che il trigger abbia finito (aumentato a 1 secondo per sicurezza)
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // Verifica che il profilo sia stato creato correttamente dal trigger
-    // Proviamo più volte in caso di ritardo del trigger
-    let profile = null
-    let profileCheckError = null
-    
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', authData.user.id)
-        .maybeSingle()
-
-      if (data && !error) {
-        profile = data
-        break
-      }
-      
-      if (error && error.code !== 'PGRST116' && error.code !== '406' && error.code !== '42501') {
-        // Se è un errore diverso da "non trovato" o errori di formato/auth, salvalo
-        profileCheckError = error
-      }
-      
-      // Se non trovato, aspetta un po' e riprova
-      if (attempt < 2) {
-        await new Promise(resolve => setTimeout(resolve, 500))
-      }
-    }
-
-    // Se il profilo non esiste ancora dopo i tentativi, NON proviamo a crearlo manualmente
-    // Le policy RLS impediscono la creazione manuale (solo il trigger SQL può farlo)
-    // Il profilo verrà creato:
-    // 1. Dal trigger SQL quando l'utente accede per la prima volta
-    // 2. Quando l'utente verifica la sua email
-    // 3. Al prossimo accesso se il trigger non è ancora stato eseguito
-    
-    if (!profile) {
-      console.warn('Profile not found after registration, but trigger may create it later')
-      // Non mostriamo errore all'utente - il trigger SQL creerà il profilo
-      // L'utente può procedere e il profilo verrà creato automaticamente
-    }
-
-    // Procedi comunque - il trigger SQL creerà il profilo automaticamente
-    // Anche se non viene trovato subito, verrà creato quando l'utente accede
-    router.push('/')
+  if (inviata) {
+    return (
+      <>
+        <Navbar />
+        <main className="entra mx-auto max-w-md px-5 pb-16 pt-10 md:pt-16">
+          <h1 className="cifre text-5xl">Controlla l&apos;email</h1>
+          <p className="mt-4 text-grafite" role="status">
+            Se l&apos;indirizzo non è ancora registrato, riceverai un link per confermarlo e completare la
+            registrazione. Guarda anche nello spam.
+          </p>
+          <p className="mt-3 text-grafite">
+            Se hai già un account non arriva nulla: accedi, oppure recupera la password.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/login" className="btn btn-nastro">
+              Accedi
+            </Link>
+            <Link href="/forgot-password" className="btn btn-linea">
+              Recupera la password
+            </Link>
+          </div>
+        </main>
+      </>
+    )
   }
 
   return (
@@ -439,11 +168,13 @@ export default function RegisterPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              minLength={5}
+              minLength={3}
+              maxLength={30}
+              autoComplete="username"
               className="campo"
               placeholder="Il tuo username"
             />
-            <p className="mt-1 text-xs text-grafite">Obbligatorio, minimo 5 caratteri</p>
+            <p className="mt-1 text-xs text-grafite">Da 3 a 30 caratteri. È pubblico: compare in classifica.</p>
           </div>
 
           <div>
@@ -453,6 +184,7 @@ export default function RegisterPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -468,6 +200,7 @@ export default function RegisterPage() {
             <input
               id="password"
               type="password"
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -475,13 +208,13 @@ export default function RegisterPage() {
               className="campo"
               placeholder="••••••••"
             />
-            <p className="mt-1 text-xs text-grafite">Minimo 8 caratteri</p>
+            <p className="mt-1 text-xs text-grafite">Minimo 8 caratteri, con una maiuscola, una minuscola e un numero</p>
           </div>
 
           {error && (
             <div className="avviso-errore" role="alert">
               <p>{error}</p>
-              {(error.includes('già registrata') || error.includes('già in uso')) && (
+              {error.includes('già un account') && (
                 <Link href="/login" className="mt-2 inline-block font-semibold underline">
                   Vai alla pagina di accesso
                 </Link>
@@ -492,6 +225,12 @@ export default function RegisterPage() {
           <button type="submit" disabled={loading} className="btn btn-nastro w-full">
             {loading ? 'Registrazione in corso...' : 'Registrati'}
           </button>
+          <p className="text-xs text-grafite">
+            Registrandoti, anche con Google, confermi di avere almeno 14 anni e accetti i{' '}
+            <Link href="/terms" className="font-semibold underline">termini</Link>. Come usiamo i dati è spiegato
+            nell&apos;informativa{' '}
+            <Link href="/privacy" className="font-semibold underline">privacy</Link>.
+          </p>
         </form>
 
         <div className="mt-6 flex flex-wrap items-center gap-3 text-grafite">

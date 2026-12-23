@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'guess-the-length-static-v3'
+const STATIC_CACHE = 'guess-the-length-static-v4'
 
 const APP_SHELL = [
   '/',
@@ -42,6 +42,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) {
+    return
+  }
+
+  // Le API e i link con un codice di accesso non devono restare nella cache
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname === '/reset-password') {
     return
   }
 

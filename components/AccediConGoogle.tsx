@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
 // Accesso e registrazione con Google: se l'account non esiste, Supabase lo crea
-// e il database gli assegna un nome utente ricavato dall'email (modificabile dal profilo)
+// e il database gli assegna un nome utente (modificabile dal profilo)
 export function AccediConGoogle() {
   const [inCorso, setInCorso] = useState(false)
   const [errore, setErrore] = useState('')

@@ -208,9 +208,6 @@ npm run test:watch          # Test in modalità watch
 | `API_RATE_LIMIT_MAX_REQUESTS` | `10` | Max richieste per finestra |
 | `API_RATE_LIMIT_WINDOW_MS` | `60000` | Finestra temporale (ms) |
 | `API_MAX_BODY_SIZE` | `1048576` | Max body size (bytes) |
-| `API_CHECK_EMAIL_RATE_LIMIT_MAX_REQUESTS` | `10` | Rate limit check-email |
-| `API_CHECK_EMAIL_RATE_LIMIT_WINDOW_MS` | `60000` | Window check-email |
-| `API_CHECK_EMAIL_MAX_BODY_SIZE` | `1024` | Max body check-email |
 
 ### Note Importanti
 - Chiavi con `NEXT_PUBLIC_` sono esposte al client (protette da RLS)
@@ -225,7 +222,7 @@ npm run test:watch          # Test in modalità watch
 guess-the-length/
 ├── app/                    # Next.js App Router
 │   ├── api/               # API Routes
-│   │   └── check-email/   # Endpoint verifica email
+│   │   └── account/       # Cancellazione dell'account
 │   ├── page.tsx           # Home page
 │   ├── play/              # Pagina di gioco
 │   ├── result/            # Pagina risultato

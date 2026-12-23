@@ -48,6 +48,11 @@ function VerifyEmailContent() {
 
           // Verifica riuscita
           if (data?.user) {
+            // Il link di recupero password porta alla scelta della nuova password
+            if (type === 'recovery') {
+              router.replace('/reset-password')
+              return
+            }
             setStatus('success')
             setMessage('Email verificata correttamente!')
             
@@ -74,6 +79,11 @@ function VerifyEmailContent() {
           }
 
           if (data?.user) {
+            // Il link di recupero password porta alla scelta della nuova password
+            if (type === 'recovery') {
+              router.replace('/reset-password')
+              return
+            }
             setStatus('success')
             setMessage('Email verificata correttamente!')
             setTimeout(() => {
