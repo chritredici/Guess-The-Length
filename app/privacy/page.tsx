@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Quali dati raccoglie Guess the Length e come li usa.',
 }
 
-const SEGNALAZIONI = 'https://github.com/chrii13/Guess-The-Length/issues'
+const SEGNALAZIONI = 'https://github.com/chritredici/Guess-The-Length/issues'
 
 const sezioni = [
   {

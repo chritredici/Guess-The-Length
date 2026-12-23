@@ -13,7 +13,7 @@ export function Footer() {
         <p>
           Problemi o bug?
           <a
-            href="https://github.com/chrii13/Guess-The-Length/issues"
+            href="https://github.com/chritredici/Guess-The-Length/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="ml-2 font-semibold text-inchiostro hover:text-nastro"
