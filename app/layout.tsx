@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     type: 'website',
   },
   twitter: { card: 'summary_large_image' },
+  // Prova a Google Search Console che il sito è nostro: se si toglie, la verifica decade
+  verification: { google: 'b2fOLkCaZbtFSH4SD_NquQqUKahHmg__EtutIHzTdaQ' },
   manifest: '/manifest.webmanifest',
   applicationName: 'Guess the Length',
   appleWebApp: {
